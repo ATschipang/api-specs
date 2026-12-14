@@ -517,6 +517,7 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/PermissionLevelInputType'
+        required: true
       responses:
         "204":
           description: No Content
@@ -555,6 +556,7 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/OwnerInputType'
+        required: true
       responses:
         "204":
           description: No Content
@@ -6700,6 +6702,7 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/PermissionLevelInputType'
+        required: true
       responses:
         "204":
           description: No Content
@@ -6726,6 +6729,7 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/OwnerInputType'
+        required: true
       responses:
         "204":
           description: No Content
@@ -6897,12 +6901,12 @@ components:
           type: number
           format: float
           description: regional sum value
-          
+
         regionalAverage:
           type: number
           format: float
           description: regional average value
-          
+
         spatiallyUnassignable:
           type: number
           format: float
@@ -7445,13 +7449,13 @@ components:
     TopicDisplayOrderModeInputType:
       title: TopicDisplayOrderModeInputType
       required:
-#        - topicResource
+        #        - topicResource
         - orderMode
       type: object
       properties:
-#        topicResource:
-#          description: topic resource indicating if the topic object corresponds to an indicator or to a georesource
-#          $ref: '#/components/schemas/TopicResourceEnum'
+        #        topicResource:
+        #          description: topic resource indicating if the topic object corresponds to an indicator or to a georesource
+        #          $ref: '#/components/schemas/TopicResourceEnum'
         orderMode:
           description: the mode which should be used for ordering topics
           $ref: '#/components/schemas/TopicOrderModeEnum'
@@ -7883,10 +7887,10 @@ components:
     ResourceType:
       type: string
       enum:
-      - georesources
-      - spatialunits,
-      - indicators
-      - indicatorspatialunits
+        - georesources
+        - spatialunits,
+        - indicators
+        - indicatorspatialunits
     OrganizationalUnitPermissionOverviewElementType:
       type: object
       required:
@@ -8240,7 +8244,7 @@ components:
         - nextUpperHierarchyLevel
       type: object
       properties:
-        datasetName: 
+        datasetName:
           type: string
           description: the name of the spatial unit - its "spatialUnitLevel"
         metadata:
