@@ -125,6 +125,8 @@ paths:
           description: unauthorized
         '404':
           description: Job not found
+        '503':
+          description: Data Management is temporarily unavailable, so the job's inputs could not be checked. Retry later.
       security:
         - kommonitor_auth:
             - access:spatial-data-processor
@@ -155,6 +157,8 @@ paths:
           description: unauthorized
         '404':
           description: Job not found
+        '503':
+          description: Data Management is temporarily unavailable, so the job's inputs could not be checked. Retry later.
       security:
         - kommonitor_auth:
             - access:spatial-data-processor
