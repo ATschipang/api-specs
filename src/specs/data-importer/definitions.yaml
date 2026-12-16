@@ -145,6 +145,7 @@ components:
             - OGCAPI_FEATURES
         parameters:
           type: array
+          nullable: true
           description: list with descriptions of additional parameters that are required for retrieving datasets from a datasource
           items:
             $ref: "#/components/schemas/ParameterType"
@@ -189,7 +190,6 @@ components:
       description: Definitions for mapping datasource properties to required properties for spatial units and georesources
       type: object
       required:
-        - idProperty
         - nameProperty
         - keepAttributes
         - keepMissingOrNullValueAttributes
@@ -226,7 +226,6 @@ components:
       type: object
       required:
         - spatialReferenceKeyProperty
-        - indicatorValueProperty
         - keepMissingOrNullValueIndicator
       properties:
         spatialReferenceKeyProperty:
@@ -339,6 +338,7 @@ components:
           description: Default encoding that will be expected by converter.
         parameters:
           type: array
+          nullable: true
           description: list with descriptions of additional parameters that are required for decoding a certain dataset format
           items:
             $ref: "#/components/schemas/ParameterType"
