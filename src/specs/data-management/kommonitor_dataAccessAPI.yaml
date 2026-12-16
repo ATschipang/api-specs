@@ -29,6 +29,10 @@ tags:
     description: the ProcessScripts API
   - name: process-scripts-public
     description: the ProcessScripts API
+  - name: spatial-access-grant-preview
+    description: the SpatialAccessGrantPreview API
+  - name: spatial-access-grants
+    description: the SpatialAccessGrants API
   - name: spatial-units
     description: the SpatialUnits API
   - name: spatial-units-public
@@ -38,6 +42,200 @@ tags:
   - name: topics-public
     description: the public Topics API
 paths:
+  /v1/spatial-access-grants:
+    get:
+      tags:
+        - spatial-access-grants
+      summary: List spatial access grants
+      operationId: getSpatialAccessGrants
+      security:
+        - kommonitor-data-access_oauth: []
+      parameters:
+        - name: spatialUnitId
+          in: query
+          schema:
+            type: string
+            minLength: 1
+        - name: organizationalUnitId
+          in: query
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Array of grants the caller can manage. May be empty.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SpatialAccessGrantOverview'
+        "400":
+          $ref: '#/components/responses/GrantBadRequest'
+        "401":
+          $ref: '#/components/responses/GrantUnauthorized'
+    post:
+      tags:
+        - spatial-access-grants
+      summary: Create a spatial access grant
+      operationId: addSpatialAccessGrant
+      security:
+        - kommonitor-data-access_oauth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpatialAccessGrantInput'
+            examples:
+              list:
+                $ref: './examples.yaml#/components/examples/SpatialAccessGrantListInput'
+              reference:
+                $ref: './examples.yaml#/components/examples/SpatialAccessGrantReferenceInput'
+      responses:
+        "201":
+          description: Stored grant including the calculation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpatialAccessGrantOverview'
+              examples:
+                overview:
+                  $ref: './examples.yaml#/components/examples/SpatialAccessGrantOverview'
+        "400":
+          $ref: '#/components/responses/GrantBadRequest'
+        "401":
+          $ref: '#/components/responses/GrantUnauthorized'
+        "403":
+          $ref: '#/components/responses/GrantForbidden'
+  /v1/spatial-access-grants/{grantId}:
+    parameters:
+      - name: grantId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags:
+        - spatial-access-grants
+      summary: Get a spatial access grant
+      operationId: getSpatialAccessGrantById
+      security:
+        - kommonitor-data-access_oauth: []
+      responses:
+        "200":
+          description: Grant the caller can manage
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpatialAccessGrantOverview'
+              examples:
+                overview:
+                  $ref: './examples.yaml#/components/examples/SpatialAccessGrantOverview'
+        "400":
+          $ref: '#/components/responses/GrantBadRequest'
+        "401":
+          $ref: '#/components/responses/GrantUnauthorized'
+        "404":
+          $ref: '#/components/responses/GrantNotFound'
+    put:
+      tags:
+        - spatial-access-grants
+      summary: Replace a spatial access grant
+      operationId: updateSpatialAccessGrant
+      security:
+        - kommonitor-data-access_oauth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpatialAccessGrantInput'
+            examples:
+              list:
+                $ref: './examples.yaml#/components/examples/SpatialAccessGrantListInput'
+              reference:
+                $ref: './examples.yaml#/components/examples/SpatialAccessGrantReferenceInput'
+      responses:
+        "200":
+          description: Input fully replaced. The target spatial unit is unchanged.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpatialAccessGrantOverview'
+              examples:
+                overview:
+                  $ref: './examples.yaml#/components/examples/SpatialAccessGrantOverview'
+        "400":
+          $ref: '#/components/responses/GrantBadRequest'
+        "401":
+          $ref: '#/components/responses/GrantUnauthorized'
+        "403":
+          $ref: '#/components/responses/GrantForbidden'
+        "404":
+          $ref: '#/components/responses/GrantNotFound'
+    delete:
+      tags:
+        - spatial-access-grants
+      summary: Delete a spatial access grant
+      operationId: deleteSpatialAccessGrant
+      security:
+        - kommonitor-data-access_oauth: []
+      responses:
+        "204":
+          description: Grant deleted. No response body.
+        "400":
+          $ref: '#/components/responses/GrantBadRequest'
+        "401":
+          $ref: '#/components/responses/GrantUnauthorized'
+        "403":
+          $ref: '#/components/responses/GrantForbidden'
+        "404":
+          $ref: '#/components/responses/GrantNotFound'
+  /v1/spatial-access-grants/effective:
+    get:
+      tags:
+        - spatial-access-grant-preview
+      summary: Preview the effective access of a group
+      operationId: getEffectiveSpatialAccessGrant
+      security:
+        - kommonitor-data-access_oauth: []
+      parameters:
+        - name: spatialUnitId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+        - name: organizationalUnitId
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Effective read access in the canonical single-group context without roles (unrestricted, subset or no read access)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpatialAccessGrantEffectiveType'
+              examples:
+                subset:
+                  $ref: './examples.yaml#/components/examples/SpatialAccessGrantEffectiveSubset'
+                unrestricted:
+                  $ref: './examples.yaml#/components/examples/SpatialAccessGrantEffectiveUnrestricted'
+                noReadAccess:
+                  $ref: './examples.yaml#/components/examples/SpatialAccessGrantEffectiveNoReadAccess'
+        "400":
+          $ref: '#/components/responses/GrantBadRequest'
+        "401":
+          $ref: '#/components/responses/GrantUnauthorized'
+        "403":
+          $ref: '#/components/responses/GrantForbidden'
+        "404":
+          $ref: '#/components/responses/GrantNotFound'
   /georesources:
     get:
       tags:
@@ -6150,6 +6348,8 @@ paths:
         "403":
           description: Forbidden
           content: {}
+        "409":
+          $ref: '#/components/responses/GrantTargetConflict'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: []
@@ -6208,6 +6408,16 @@ paths:
         times if they exist for different periods of validity)
       operationId: getAllSpatialUnitFeaturesById
       parameters:
+        - name: targetSrid
+          in: query
+          required: false
+          description: Without this parameter the source CRS is retained. 4326 projects
+            the authorized geometries to EPSG:4326 in longitude/latitude order.
+            Invalid or unknown source CRS and transformation failures return 400.
+          schema:
+            type: integer
+            enum:
+              - 4326
         - name: simplifyGeometries
           in: query
           description: ontrols simplification of feature geometries. Each option will
@@ -7478,7 +7688,234 @@ paths:
       security:
         - kommonitor-data-access_oauth: [ ]
 components:
+  responses:
+    GrantBadRequest:
+      description: Invalid input or conflicting binding. No changes were made.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SpatialAccessGrantError'
+          example:
+            code: INVALID_GRANT
+            message: 'The grant contains invalid data.'
+    GrantUnauthorized:
+      description: The existing authentication mechanism rejected missing or invalid credentials
+    GrantForbidden:
+      description: The caller lacks management permission or the required read access to the reference
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SpatialAccessGrantError'
+          example:
+            code: FORBIDDEN
+            message: 'You do not have permission for this operation.'
+    GrantNotFound:
+      description: An individual lookup returns the same response for a missing grant and one the caller cannot manage
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SpatialAccessGrantError'
+          example:
+            code: NOT_FOUND
+            message: 'The requested entry is not available.'
+    GrantTargetConflict:
+      description: Deletion rejected because the target spatial unit still has grants
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SpatialAccessGrantError'
+          example:
+            code: TARGET_HAS_GRANTS
+            message: 'Remove the grants of this spatial unit before deleting it.'
   schemas:
+    SpatialAccessGrantInput:
+      x-class-extra-annotation: '@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)'
+      description: >-
+        PUT replaces the entire input and retains the stored target spatial unit.
+        List mode specifies featureIds, which may be empty. Reference mode uses both
+        reference fields and omits featureIds. Omitting georesourceIds means an empty list.
+        The caller must be able to see and manage newly referenced georesources.
+        Existing references to georesources the caller cannot see may be retained unchanged.
+        A georesource may be bound to only one target spatial unit.
+      type: object
+      additionalProperties: false
+      required:
+        - spatialUnitId
+        - organizationalUnitId
+        - name
+      properties:
+        spatialUnitId:
+          type: string
+          minLength: 1
+          description: Set on creation. A PUT must specify the stored target spatial unit.
+        organizationalUnitId:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 1
+        featureIds:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+        georesourceIds:
+          type: array
+          default: []
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+        referenceSpatialUnitId:
+          type: string
+          minLength: 1
+        referenceFeatureId:
+          type: string
+          minLength: 1
+      oneOf:
+        - required:
+            - featureIds
+          not:
+            anyOf:
+              - required:
+                  - referenceSpatialUnitId
+              - required:
+                  - referenceFeatureId
+        - required:
+            - referenceSpatialUnitId
+            - referenceFeatureId
+          not:
+            required:
+              - featureIds
+    SpatialAccessGrantOverview:
+      x-class-extra-annotation: '@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)'
+      type: object
+      required:
+        - id
+        - spatialUnitId
+        - organizationalUnitId
+        - name
+        - featureIds
+        - georesourceIds
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        spatialUnitId:
+          type: string
+        organizationalUnitId:
+          type: string
+        name:
+          type: string
+        featureIds:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+        georesourceIds:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+        referenceSpatialUnitId:
+          type: string
+        referenceFeatureId:
+          type: string
+        assignmentStatus:
+          type: string
+          readOnly: true
+          enum:
+            - CURRENT
+            - ERROR
+            - REFERENCE_MISSING
+        assignmentComputedAt:
+          type: string
+          format: date-time
+          readOnly: true
+        assignmentMessage:
+          type: string
+          readOnly: true
+      oneOf:
+        - not:
+            anyOf:
+              - required:
+                  - referenceSpatialUnitId
+              - required:
+                  - referenceFeatureId
+              - required:
+                  - assignmentStatus
+              - required:
+                  - assignmentComputedAt
+              - required:
+                  - assignmentMessage
+        - required:
+            - referenceSpatialUnitId
+            - referenceFeatureId
+            - assignmentStatus
+            - assignmentComputedAt
+            - assignmentMessage
+    SpatialAccessGrantEffectiveType:
+      x-class-extra-annotation: '@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)'
+      type: object
+      required:
+        - resultType
+        - contributingGrantIds
+      properties:
+        resultType:
+          type: string
+          enum:
+            - UNRESTRICTED
+            - SUBSET
+            - NO_READ_ACCESS
+        featureIds:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+        contributingGrantIds:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+      oneOf:
+        - required:
+            - featureIds
+          properties:
+            resultType:
+              enum:
+                - SUBSET
+        - not:
+            required:
+              - featureIds
+          properties:
+            resultType:
+              enum:
+                - UNRESTRICTED
+                - NO_READ_ACCESS
+    SpatialAccessGrantError:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+          description: Safe message that omits details of other resources
     CommonMetadataType:
       title: CommonMetadataType
       required:
