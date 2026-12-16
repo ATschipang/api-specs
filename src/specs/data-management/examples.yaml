@@ -1009,3 +1009,63 @@ components:
         spatial-units: "2024-05-01T07:20:00Z"
         topics: "2024-04-30T16:10:00Z"
         web-services: "2024-05-02T11:05:00Z"
+
+    # ---------------------------------------------------------------------------
+    # Spatial access grants
+    # ---------------------------------------------------------------------------
+
+    SpatialAccessGrantListInput:
+      summary: List-based grant for a synthetic spatial unit
+      value:
+        spatialUnitId: synthetic-districts
+        organizationalUnitId: synthetic-municipality
+        name: District selection
+        featureIds:
+          - SR1
+          - SR2
+        georesourceIds: []
+
+    SpatialAccessGrantReferenceInput:
+      summary: Reference-based grant without an explicit set of feature IDs
+      value:
+        spatialUnitId: synthetic-districts
+        organizationalUnitId: synthetic-municipality
+        name: Reference area
+        referenceSpatialUnitId: synthetic-regions
+        referenceFeatureId: REGION1
+
+    SpatialAccessGrantOverview:
+      summary: Stored synthetic list-based grant
+      value:
+        id: 00000000-0000-4000-8000-000000000001
+        spatialUnitId: synthetic-districts
+        organizationalUnitId: synthetic-municipality
+        name: District selection
+        featureIds:
+          - SR1
+          - SR2
+        georesourceIds: []
+        createdAt: "2026-01-01T00:00:00Z"
+        updatedAt: "2026-01-01T00:00:00Z"
+
+    SpatialAccessGrantEffectiveSubset:
+      summary: Effective subset for a single group
+      value:
+        resultType: SUBSET
+        featureIds:
+          - SR1
+          - SR2
+        contributingGrantIds:
+          - 00000000-0000-4000-8000-000000000001
+
+    SpatialAccessGrantEffectiveUnrestricted:
+      summary: Unrestricted access for a single group without featureIds
+      value:
+        resultType: UNRESTRICTED
+        contributingGrantIds: []
+
+    SpatialAccessGrantEffectiveNoReadAccess:
+      summary: Normal preview result for a group without read access
+      value:
+        resultType: NO_READ_ACCESS
+        contributingGrantIds: []
