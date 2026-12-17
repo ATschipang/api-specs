@@ -19,8 +19,16 @@ tags:
     description: "Additional georesources that are necessary for the computation of indicators (e.g. land use, locations of schools, streets/ways)"
   - name: "indicators"
     description: "Municipal indicators that provide statiscial time series information"
+  - name: "analysis"
+    description: "Analysis and preview of import sources before an import"
 
 paths:
+  /analysis/{id}:
+    $ref: "./analysis.yaml#/paths/~1analysis~1{id}"
+  /analysis/{id}/preview:
+    $ref: "./analysis.yaml#/paths/~1analysis~1{id}~1preview"
+  /analysis:
+    $ref: "./analysis.yaml#/paths/~1analysis"
   ######## SpatialUnits
   /spatial-units:
     post:
@@ -402,3 +410,8 @@ paths:
 externalDocs:
   description: "Find out more about Swagger"
   url: "http://swagger.io"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
