@@ -1569,6 +1569,22 @@ paths:
           required: true
           schema:
             type: string
+        - name: X-Kommonitor-Producer-Authorization
+          in: header
+          required: false
+          description: Short-lived bearer token of a trusted private-result producer
+            service. Data Management validates it independently of the normal Authorization
+            header (signature, issuer, expiry, audience, allowed client, bound service-account
+            subject and producer role). Required for writes with privateResult and
+            for writes to marked joins. It must never be forwarded from external callers,
+            to scripts, to reads or to job output. The normal Authorization and the
+            source and target permissions are still checked. If producer validation
+            is not configured, such writes fail with 503 without writing.
+          schema:
+            type: string
+            minLength: 8
+            maxLength: 16384
+            pattern: ^Bearer [^\s]+$
       requestBody:
         description: indicator data
         content:
@@ -1578,6 +1594,8 @@ paths:
             examples:
               indicatorPUTInput:
                 $ref: './examples.yaml#/components/examples/IndicatorPUTInput'
+              privateResultV1:
+                $ref: './examples.yaml#/components/examples/PrivateResultIndicatorPUTV1'
         required: true
       responses:
         "200":
@@ -1585,18 +1603,25 @@ paths:
         "201":
           description: Created
           content: {}
+        "400":
+          $ref: '#/components/responses/PrivateResult400'
         "401":
-          description: API key is missing or invalid
-          content: {}
+          $ref: '#/components/responses/PrivateResult401'
         "403":
-          description: Forbidden
-          content: {}
+          $ref: '#/components/responses/PrivateResult403'
         "404":
-          description: Not Found
-          content: {}
+          $ref: '#/components/responses/PrivateResult404'
         "405":
           description: Invalid input
           content: {}
+        "409":
+          $ref: '#/components/responses/PrivateResult409'
+        "413":
+          $ref: '#/components/responses/PrivateResult413'
+        "500":
+          $ref: '#/components/responses/PrivateResult500'
+        "503":
+          $ref: '#/components/responses/PrivateResult503'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: []
@@ -1837,6 +1862,13 @@ paths:
               schema:
                 type: string
                 format: byte
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
         "400":
           description: Invalid status value
           content: {}
@@ -1847,8 +1879,7 @@ paths:
           description: Forbidden
           content: {}
         "404":
-          description: Not Found
-          content: {}
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: []
@@ -1925,6 +1956,15 @@ paths:
               schema:
                 type: string
                 format: binary
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
+        "404":
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: [ ]
@@ -2129,6 +2169,13 @@ paths:
               examples:
                 indicatorPropertiesWithoutGeomCollection:
                   $ref: './examples.yaml#/components/examples/IndicatorPropertiesWithoutGeomCollection'
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
         "400":
           description: Invalid status value
           content: {}
@@ -2139,8 +2186,7 @@ paths:
           description: Forbidden
           content: {}
         "404":
-          description: Not Found
-          content: {}
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: []
@@ -2248,6 +2294,13 @@ paths:
               examples:
                 indicatorPropertiesWithoutGeomCollection:
                   $ref: './examples.yaml#/components/examples/IndicatorPropertiesWithoutGeomCollection'
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
         "400":
           description: Invalid status value
           content: {}
@@ -2258,8 +2311,7 @@ paths:
           description: Forbidden
           content: {}
         "404":
-          description: Not Found
-          content: {}
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: []
@@ -2413,6 +2465,13 @@ paths:
               examples:
                 indicatorPropertiesWithoutGeomCollection:
                   $ref: './examples.yaml#/components/examples/IndicatorPropertiesWithoutGeomCollection'
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
         "400":
           description: Invalid status value
           content: {}
@@ -2423,8 +2482,7 @@ paths:
           description: Forbidden
           content: {}
         "404":
-          description: Not Found
-          content: {}
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: []
@@ -2491,6 +2549,13 @@ paths:
               schema:
                 type: string
                 format: byte
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
         "400":
           description: Invalid status value
           content: {}
@@ -2501,8 +2566,7 @@ paths:
           description: Forbidden
           content: {}
         "404":
-          description: Not Found
-          content: {}
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: []
@@ -2615,6 +2679,15 @@ paths:
               schema:
                 type: string
                 format: binary
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
+        "404":
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: [ ]
@@ -2670,6 +2743,13 @@ paths:
               examples:
                 indicatorPropertiesWithoutGeomCollection:
                   $ref: './examples.yaml#/components/examples/IndicatorPropertiesWithoutGeomCollection'
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
         "400":
           description: Invalid status value
           content: {}
@@ -2680,8 +2760,7 @@ paths:
           description: Forbidden
           content: {}
         "404":
-          description: Not Found
-          content: {}
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: []
@@ -4669,6 +4748,13 @@ paths:
               schema:
                 type: string
                 format: byte
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
         "400":
           description: Invalid status value
           content: {}
@@ -4679,8 +4765,7 @@ paths:
           description: Forbidden
           content: {}
         "404":
-          description: Not Found
-          content: {}
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: []
@@ -4721,6 +4806,15 @@ paths:
               schema:
                 type: string
                 format: binary
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
+        "404":
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: [ ]
@@ -4766,6 +4860,13 @@ paths:
               examples:
                 indicatorPropertiesWithoutGeomCollection:
                   $ref: './examples.yaml#/components/examples/IndicatorPropertiesWithoutGeomCollection'
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
         "400":
           description: Invalid status value
           content: {}
@@ -4776,8 +4877,7 @@ paths:
           description: Forbidden
           content: {}
         "404":
-          description: Not Found
-          content: {}
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: []
@@ -4829,6 +4929,13 @@ paths:
               examples:
                 indicatorPropertiesWithoutGeomCollection:
                   $ref: './examples.yaml#/components/examples/IndicatorPropertiesWithoutGeomCollection'
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
         "400":
           description: Invalid status value
           content: {}
@@ -4839,8 +4946,7 @@ paths:
           description: Forbidden
           content: {}
         "404":
-          description: Not Found
-          content: {}
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: []
@@ -4878,6 +4984,13 @@ paths:
               examples:
                 indicatorPropertiesWithoutGeomCollection:
                   $ref: './examples.yaml#/components/examples/IndicatorPropertiesWithoutGeomCollection'
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
         "400":
           description: Invalid status value
           content: {}
@@ -4888,8 +5001,7 @@ paths:
           description: Forbidden
           content: {}
         "404":
-          description: Not Found
-          content: {}
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: []
@@ -4956,6 +5068,13 @@ paths:
               schema:
                 type: string
                 format: byte
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
         "400":
           description: Invalid status value
           content: {}
@@ -4966,8 +5085,7 @@ paths:
           description: Forbidden
           content: {}
         "404":
-          description: Not Found
-          content: {}
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: []
@@ -5026,6 +5144,15 @@ paths:
               schema:
                 type: string
                 format: binary
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
+        "404":
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: [ ]
@@ -5083,6 +5210,13 @@ paths:
               examples:
                 indicatorPropertiesWithoutGeomCollection:
                   $ref: './examples.yaml#/components/examples/IndicatorPropertiesWithoutGeomCollection'
+          headers:
+            X-Kommonitor-Indicator-Join-Id:
+              $ref: '#/components/headers/X-Kommonitor-Indicator-Join-Id'
+            X-Kommonitor-Private-Result-Generation:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Generation'
+            X-Kommonitor-Private-Result-Revision:
+              $ref: '#/components/headers/X-Kommonitor-Private-Result-Revision'
         "400":
           description: Invalid status value
           content: {}
@@ -5093,8 +5227,7 @@ paths:
           description: Forbidden
           content: {}
         "404":
-          description: Not Found
-          content: {}
+          $ref: '#/components/responses/PrivateResult404'
       deprecated: false
       security:
         - kommonitor-data-access_oauth: []
@@ -7727,6 +7860,70 @@ components:
           example:
             code: TARGET_HAS_GRANTS
             message: 'Remove the grants of this spatial unit before deleting it.'
+    PrivateResult400:
+      description: Invalid private-result request or digest. Other invalid requests
+        can return an IndicatorValidationError or IndicatorError body, or no body.
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: '#/components/schemas/PrivateResultError'
+              - $ref: '#/components/schemas/IndicatorValidationError'
+              - $ref: '#/components/schemas/IndicatorError'
+    PrivateResult401:
+      description: Authentication required or invalid. The response can have no body;
+        private-result errors use the JSON envelope shown.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PrivateResultError'
+    PrivateResult403:
+      description: Write forbidden. The response can have no body; private-result
+        errors use the JSON envelope shown.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PrivateResultError'
+    PrivateResult404:
+      description: Resource not available. Private-result errors use a generic JSON
+        envelope, including a read of a protected result without provenance. Other
+        not-found responses can return an IndicatorError body or no body.
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: '#/components/schemas/PrivateResultError'
+              - $ref: '#/components/schemas/IndicatorError'
+    PrivateResult409:
+      description: Private-result target or generation conflict. A write without privateResult
+        to a protected target also returns this response.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PrivateResultError'
+    PrivateResult413:
+      description: Private-result wire limits exceeded.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PrivateResultError'
+    PrivateResult500:
+      description: Unhandled server error. The body can be an IndicatorError; do not
+        assume a private-result error body.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/IndicatorError'
+    PrivateResult503:
+      description: Private-result validation unavailable; nothing is written. Publication
+        failures can also return an IndicatorError body, including on an indicator
+        write.
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: '#/components/schemas/PrivateResultError'
+              - $ref: '#/components/schemas/IndicatorError'
   schemas:
     SpatialAccessGrantInput:
       description: PUT replaces the entire input and retains the stored target spatial
@@ -8940,6 +9137,8 @@ components:
           type: string
           description: identifier of the owning group
           example: 3c9f8b12-0001-4a1b-9c33-1a2b3c4d5e01
+        privateResult:
+          $ref: '#/components/schemas/PrivateResultWriteInput'
     IndicatorPropertiesWithoutGeomType:
       title: IndicatorPropertiesWithoutGeomType
       type: object
@@ -9014,6 +9213,23 @@ components:
         isPublic:
           type: boolean
           description: flag whether the resource is publicly accessible
+        privateResultGeneration:
+          type: integer
+          format: int64
+          minimum: 1
+          readOnly: true
+          description: Only for visible marked joins. Current generation to use as
+            expectedGeneration. Its absence does not allow converting an unmarked
+            join.
+        privateResultState:
+          type: string
+          readOnly: true
+          enum:
+            - ACTIVE
+            - BLOCKED
+            - FAILED
+          description: Read-only guard state only; no provenance/source IDs. BLOCKED
+            and FAILED never deliver regional values.
     LastModificationOverviewType:
       title: LastModificationOverviewType
       type: object
@@ -10379,6 +10595,572 @@ components:
       enum:
         - NUMERIC
         - CATEGORICAL
+    PrivateResultWriteInput:
+      type: object
+      additionalProperties: false
+      required:
+        - version
+        - policy
+        - executionId
+        - executionType
+        - actorSubject
+        - producerId
+        - targetSpatialUnitId
+        - expectedGeneration
+        - writeId
+        - outputDigest
+        - codeBindings
+        - targetTimes
+      properties:
+        version:
+          type: integer
+          enum:
+            - 1
+        policy:
+          type: string
+          enum:
+            - PRIVATE_SOURCE_BOUND
+        executionId:
+          type: string
+          minLength: 1
+          maxLength: 255
+        executionType:
+          type: string
+          enum:
+            - PERSONAL
+            - TECHNICAL
+        actorSubject:
+          type: string
+          minLength: 1
+          maxLength: 255
+        producerId:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Client ID of the producer service. Data Management accepts
+            only configured producer clients.
+        targetSpatialUnitId:
+          type: string
+          minLength: 1
+          maxLength: 255
+        expectedGeneration:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 9223372036854775807
+        writeId:
+          type: string
+          format: uuid
+        outputDigest:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+          minLength: 64
+          maxLength: 64
+          description: 'Lowercase hexadecimal SHA-256 of the RFC 8785 canonical UTF-8
+            JSON (no BOM, no trailing newline) of {"indicatorId": the path indicatorId,
+            "targetSpatialUnitId": the resolved target spatial unit ID, "indicatorData":
+            the complete request body without privateResult}. All body fields and
+            array order are preserved; no defaults, coercion, timestamp rewriting
+            or omitted values.'
+        codeBindings:
+          type: array
+          items:
+            $ref: '#/components/schemas/PrivateResultCodeBindingInput'
+          minItems: 1
+          uniqueItems: true
+        targetTimes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PrivateResultTargetTimeInput'
+          maxItems: 256
+      description: Trusted private-result provenance, version 1. Optional for indicator
+        writes to unmarked joins. Required, together with the producer authorization
+        header, for writes to marked joins and for every private result of a processing
+        service. actorSubject must equal the subject of the normal bearer token; producerId
+        must equal the client of the producer token, which Data Management must allow.
+        The target spatial unit must equal the one resolved from applicableSpatialUnit.
+        expectedGeneration=0 is only valid when the server confirms a new join. A
+        retry with the same producer and writeId but a different body returns 409.
+        The privateResult value is limited to 8 MiB of UTF-8 JSON as sent, with at
+        most 256 target times, 256 source reads and 100000 used records in total;
+        larger values return 413.
+    PrivateResultTargetTimeInput:
+      type: object
+      additionalProperties: false
+      required:
+        - timestamp
+        - sources
+      properties:
+        timestamp:
+          type: string
+          format: date
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/PrivateResultSourceInput'
+          maxItems: 256
+      description: Exactly one entry for every written valueMapping.timestamp, using
+        the same ISO date. Complete inputs for that time; an explicitly captured empty
+        inputs list is allowed. No duplicate or unwritten target timestamp. The per-request
+        limits apply across all times.
+    PrivateResultSourceInput:
+      type: object
+      additionalProperties: false
+      required:
+        - resourceType
+        - resourceId
+        - sourceJoinId
+        - spatialUnitId
+        - readMode
+        - date
+        - selector
+        - usedRecords
+        - privateResultGeneration
+        - privateResultRevision
+      properties:
+        resourceType:
+          type: string
+          enum:
+            - INDICATOR
+            - SPATIAL_UNIT
+            - GEORESOURCE
+            - PROCESS_SCRIPT
+        resourceId:
+          type: string
+          minLength: 1
+          maxLength: 255
+        sourceJoinId:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 255
+        spatialUnitId:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 255
+        readMode:
+          type: string
+          enum:
+            - DATED
+            - UNDATED
+        date:
+          type: object
+          nullable: true
+          additionalProperties: false
+          description: Original DATED path components. They must form a valid calendar
+            date; otherwise the write returns 400. No defaulting or date truncation.
+          required:
+            - year
+            - month
+            - day
+          properties:
+            year:
+              type: integer
+              minimum: 1
+              maximum: 9999
+            month:
+              type: integer
+              minimum: 1
+              maximum: 12
+            day:
+              type: integer
+              minimum: 1
+              maximum: 31
+        selector:
+          $ref: '#/components/schemas/PrivateResultSelectorInput'
+        usedRecords:
+          type: array
+          items:
+            $ref: '#/components/schemas/PrivateResultUsedRecordInput'
+          maxItems: 100000
+        privateResultGeneration:
+          type: integer
+          format: int64
+          minimum: 1
+          nullable: true
+        privateResultRevision:
+          type: string
+          format: uuid
+          nullable: true
+      description: One actually performed input read, including an explicitly captured
+        empty usedRecords list. INDICATOR requires actual sourceJoinId and spatialUnitId;
+        linked GEORESOURCE binds its actual spatialUnitId. Other absent join/level
+        bindings are null. DATED requires original date components, UNDATED requires
+        date=null. Derived indicator reads bind both returned origin headers, otherwise
+        both are null. Historical revision is retained even if the source later recomputes.
+        No source values, URLs, tokens or grants. RESOURCE also permits actually used
+        non-feature metadata reads, always UNDATED with an explicit empty usedRecords
+        list; resource/actual join bindings remain mandatory.
+      not:
+        anyOf:
+          - properties:
+              readMode:
+                type: string
+                enum:
+                  - DATED
+              date:
+                type: object
+                nullable: true
+                enum:
+                  - null
+          - properties:
+              readMode:
+                type: string
+                enum:
+                  - UNDATED
+              date:
+                type: object
+          - properties:
+              resourceType:
+                type: string
+                enum:
+                  - INDICATOR
+              sourceJoinId:
+                type: string
+                nullable: true
+                enum:
+                  - null
+          - properties:
+              resourceType:
+                type: string
+                enum:
+                  - INDICATOR
+                  - SPATIAL_UNIT
+              spatialUnitId:
+                type: string
+                nullable: true
+                enum:
+                  - null
+          - properties:
+              resourceType:
+                type: string
+                enum:
+                  - SPATIAL_UNIT
+                  - GEORESOURCE
+                  - PROCESS_SCRIPT
+              sourceJoinId:
+                type: string
+          - properties:
+              resourceType:
+                type: string
+                enum:
+                  - PROCESS_SCRIPT
+              spatialUnitId:
+                type: string
+          - properties:
+              resourceType:
+                type: string
+                enum:
+                  - PROCESS_SCRIPT
+              readMode:
+                type: string
+                enum:
+                  - DATED
+          - properties:
+              resourceType:
+                type: string
+                enum:
+                  - PROCESS_SCRIPT
+              selector:
+                properties:
+                  type:
+                    not:
+                      type: string
+                      enum:
+                        - RESOURCE
+          - properties:
+              readMode:
+                type: string
+                enum:
+                  - DATED
+              selector:
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - SINGLE_FEATURE
+                      - SINGLE_FEATURE_RECORD
+                      - RESOURCE
+          - properties:
+              privateResultGeneration:
+                type: integer
+                nullable: true
+                enum:
+                  - null
+              privateResultRevision:
+                type: string
+          - properties:
+              privateResultGeneration:
+                type: integer
+              privateResultRevision:
+                type: string
+                nullable: true
+                enum:
+                  - null
+          - properties:
+              resourceType:
+                type: string
+                enum:
+                  - SPATIAL_UNIT
+                  - GEORESOURCE
+                  - PROCESS_SCRIPT
+              privateResultGeneration:
+                type: integer
+          - properties:
+              selector:
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - RESOURCE
+              usedRecords:
+                minItems: 1
+    PrivateResultUsedRecordInput:
+      type: object
+      additionalProperties: false
+      required:
+        - featureId
+        - recordId
+        - validStartDate
+        - validEndDate
+        - geometryDate
+        - valueTimes
+      properties:
+        featureId:
+          type: string
+          minLength: 1
+          maxLength: 255
+        recordId:
+          type: string
+          nullable: true
+          minLength: 1
+          maxLength: 255
+        validStartDate:
+          type: string
+          nullable: true
+          format: date
+        validEndDate:
+          type: string
+          nullable: true
+          format: date
+        geometryDate:
+          type: string
+          nullable: true
+          format: date
+        valueTimes:
+          type: array
+          items:
+            type: string
+            format: date
+          uniqueItems: true
+      description: Actual used contribution, no source values. featureId is the feature's
+        business ID. recordId is the real record key if present, otherwise null; never
+        invent per-cell IDs. Validity and geometry reference dates preserve the actual
+        read, null only when absent. valueTimes lists all actually used value dates;
+        empty for geometry-only reads. Actual interval/date consistency is checked
+        by Data Management.
+    PrivateResultCodeBindingInput:
+      type: object
+      additionalProperties: false
+      required:
+        - resourceId
+        - sha256
+      properties:
+        resourceId:
+          type: string
+          minLength: 1
+          maxLength: 255
+        sha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+          minLength: 64
+          maxLength: 64
+      description: Process or script ID and SHA-256 of the bytes that were actually
+        executed and approved by the server. Callers cannot approve code.
+    PrivateResultSelectorInput:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - parameters
+      properties:
+        type:
+          type: string
+          enum:
+            - FEATURE_COLLECTION
+            - VALUES_WITHOUT_GEOMETRY
+            - SINGLE_FEATURE
+            - SINGLE_FEATURE_RECORD
+            - RESOURCE
+        parameters:
+          $ref: '#/components/schemas/PrivateResultQueryParametersInput'
+      description: Closed v1 read selector. Collection/values have no feature identifiers;
+        SINGLE_FEATURE requires featureId; SINGLE_FEATURE_RECORD requires both featureId
+        and featureRecordId. RESOURCE is the exact non-feature script/metadata read,
+        with empty parameters and usedRecords. These cross-field checks are mandatory
+        in Data Management before the write.
+      not:
+        anyOf:
+          - properties:
+              type:
+                type: string
+                enum:
+                  - FEATURE_COLLECTION
+                  - VALUES_WITHOUT_GEOMETRY
+                  - RESOURCE
+              parameters:
+                anyOf:
+                  - required:
+                      - featureId
+                  - required:
+                      - featureRecordId
+          - properties:
+              type:
+                type: string
+                enum:
+                  - VALUES_WITHOUT_GEOMETRY
+                  - RESOURCE
+              parameters:
+                required:
+                  - simplifyGeometries
+          - properties:
+              type:
+                type: string
+                enum:
+                  - FEATURE_COLLECTION
+                  - SINGLE_FEATURE
+                  - SINGLE_FEATURE_RECORD
+              parameters:
+                not:
+                  required:
+                    - simplifyGeometries
+          - properties:
+              type:
+                type: string
+                enum:
+                  - SINGLE_FEATURE
+                  - SINGLE_FEATURE_RECORD
+              parameters:
+                not:
+                  required:
+                    - featureId
+          - properties:
+              type:
+                type: string
+                enum:
+                  - SINGLE_FEATURE
+              parameters:
+                required:
+                  - featureRecordId
+          - properties:
+              type:
+                type: string
+                enum:
+                  - SINGLE_FEATURE_RECORD
+              parameters:
+                not:
+                  required:
+                    - featureRecordId
+    PrivateResultQueryParametersInput:
+      type: object
+      additionalProperties: false
+      properties:
+        simplifyGeometries:
+          type: string
+          enum:
+            - original
+            - weak
+            - medium
+            - strong
+        featureId:
+          type: string
+          minLength: 1
+          maxLength: 255
+        featureRecordId:
+          type: string
+          minLength: 1
+          maxLength: 255
+      description: Only normalized parameters of the Data Management feature and value
+        read operations. Geometry simplification is explicit for feature reads. No
+        URL, SQL, credential, grant or arbitrary query map.
+    IndicatorError:
+      description: Error body of indicator operations outside the private-result checks.
+      type: object
+      required:
+        - label
+        - type
+      properties:
+        label:
+          type: string
+        type:
+          type: string
+        message:
+          type: string
+          nullable: true
+    IndicatorValidationError:
+      description: Error body for invalid request parameters or bodies outside the
+        private-result checks.
+      type: object
+      required:
+        - timestamp
+        - status
+        - error
+        - path
+        - violations
+      properties:
+        timestamp:
+          type: string
+        status:
+          type: integer
+        error:
+          type: string
+        path:
+          type: string
+        violations:
+          type: array
+          items:
+            type: object
+            required:
+              - field
+              - message
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+    PrivateResultError:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          enum:
+            - INVALID_PRIVATE_RESULT
+            - UNAUTHORIZED
+            - FORBIDDEN
+            - NOT_FOUND
+            - CONFLICT
+            - PAYLOAD_TOO_LARGE
+            - WRITE_FAILED
+            - VALIDATION_UNAVAILABLE
+        message:
+          type: string
+          enum:
+            - Invalid private-result wire contract or digest.
+            - Authentication required or invalid.
+            - Private-result write forbidden.
+            - Resource not available.
+            - Private-result target or generation conflict.
+            - Private-result wire limits exceeded.
+            - Private-result write failed; target remains closed.
+            - Private-result validation unavailable; no activation.
+      description: Safe generic error only. Never include source IDs, payload fragments,
+        token/producer headers or DB details. Closed reads all use the identical 404
+        envelope.
   securitySchemes:
     kommonitor-data-access_oauth:
       type: oauth2
@@ -10387,4 +11169,27 @@ components:
           authorizationUrl: http://keycloak:8080/realms/kommonitor/protocol/openid-connect/auth
           tokenUrl: http://keycloak:8080/realms/kommonitor/protocol/openid-connect/token
           scopes: {}
+  headers:
+    X-Kommonitor-Indicator-Join-Id:
+      description: ID of the join entry for this authorized indicator and spatial
+        unit response, including an empty result. Not sent on denied responses or
+        for indicator metadata.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    X-Kommonitor-Private-Result-Generation:
+      description: Active guard generation of the authorized response. Omitted for
+        unmarked joins. Closed or publicly unavailable reads carry no private values
+        or origin headers.
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+    X-Kommonitor-Private-Result-Revision:
+      description: Active provenance revision of the authorized response. Persist
+        this exact revision for derived inputs. Omitted for unmarked joins.
+      schema:
+        type: string
+        format: uuid
 x-original-swagger-version: "2.0"
